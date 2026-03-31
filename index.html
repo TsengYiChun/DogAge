@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>狗狗年齡換算器（生日版）</title>
+  
+  <!--  放入這三行開始 -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <!--  放入這三行結束 -->
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f7fa;
+      text-align: center;
+      padding: 50px;
+    }
+
+    .container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 10px;
+      width: 350px;
+      margin: 0 auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    input {
+      padding: 10px;
+      width: 80%;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      background-color: #4CAF50;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>Hello, Welcome！</h1>
+
+    <!-- 出生日期輸入 -->
+    <p>請輸入狗狗出生日期：</p>
+    <input type="date" id="birthDate">
+
+    <br>
+    <button onclick="calculateAge()">換算年齡</button>
+
+    <div id="errorMsg" class="error"></div>
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    const birthInput = document.getElementById("birthDate");
+    const resultDiv = document.getElementById("result");
+    const errorDiv = document.getElementById("errorMsg");
+
+    // 👉 頁面載入時，從 localStorage 還原資料
+    window.onload = function () {
+      const savedDate = localStorage.getItem("dogBirthDate");
+      const savedResult = localStorage.getItem("dogResult");
+
+      if (savedDate) {
+        birthInput.value = savedDate;
+      }
+
+      if (savedResult) {
+        resultDiv.innerHTML = savedResult;
+      }
+    };
+
+    function calculateAge() {
+      const birthDateValue = birthInput.value;
+
+      resultDiv.innerHTML = "";
+      errorDiv.innerHTML = "";
+
+      // 驗證
+      if (!birthDateValue) {
+        errorDiv.innerHTML = "請選擇出生日期！";
+        return;
+      }
+
+      const birthDate = new Date(birthDateValue);
+      const today = new Date();
+
+      if (birthDate > today) {
+        errorDiv.innerHTML = "出生日期不可大於今天！";
+        return;
+      }
+
+      // 👉 計算狗狗實際年齡（年）
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+
+      // 👉 狗轉人類年齡
+      let humanAge;
+      if (age <= 2) {
+        humanAge = age * 10.5;
+      } else {
+        humanAge = (2 * 10.5) + ((age - 2) * 4);
+      }
+
+      const resultText = `狗狗約 ${age} 歲 ≈ 人類年齡 ${humanAge.toFixed(1)} 歲`;
+
+      // 顯示結果
+      resultDiv.innerHTML = resultText;
+
+      // 👉 存入 localStorage
+      localStorage.setItem("dogBirthDate", birthDateValue);
+      localStorage.setItem("dogResult", resultText);
+    }
+  </script>
+
+</body>
+</html>
